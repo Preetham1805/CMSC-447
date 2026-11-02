@@ -1,322 +1,281 @@
 # Retriever Essentials Basic Needs Impact Dashboard
 
-This project is our Sprint 1 implementation of the **Retriever Essentials Basic Needs Impact Dashboard** for UMBC.
+**Current project version: Sprint 2 development build (October 28, 2026)**  
+**Course project:** UMBC CMSC 447 — Section 6, Team 8  
+**Sprint 2 period:** September 30–November 3, 2026
 
-The main idea behind the project is to give Retriever Essentials and related offices one place to view basic-needs service data instead of relying on separate spreadsheets and disconnected records. For Sprint 1, our goal was not to build the entire final system. We focused on creating a solid working foundation that we can improve throughout the semester.
+The **Retriever Essentials Basic Needs Impact Dashboard** helps UMBC Retriever Essentials staff review basic-needs service activity in one place rather than relying on disconnected spreadsheets. This repository builds on the working Sprint 1 foundation and adds dashboard filtering, service-usage analytics, validation, responsive navigation, and more comprehensive backend tests for Sprint 2.
 
-## What we built in Sprint 1
+> **Development status:** This ZIP was prepared from the team's uploaded Sprint 1 source and the October 28 Sprint 2 Jira export. It is **not** a snapshot of the latest shared GitHub branch or a production deployment. The team should compare and review changes before merging. Jira task status is not, by itself, proof that the associated feature has passed live testing.
 
-Our first sprint focuses on getting the core application working from end to end. Right now, the project includes:
+## Sprint 2 overview
 
-- A React frontend and FastAPI backend
-- A working login system
-- Three user roles: `admin`, `staff`, and `viewer`
-- Backend role-based access control (RBAC)
-- A database for storing service interactions
-- A dashboard that calculates metrics from the stored data
-- A basic chart showing services by category
-- An anonymized student-story section
-- An admin approval process for student stories
-- Demo data that can be used during presentations
-- Basic security and privacy protections
-- Starter automated tests
-- Docker support for easier setup
+### Features added or extended in this Sprint 2 package
 
-This is still an early version of the system. Features such as UMBC SSO, production deployment, spreadsheet imports, advanced dashboards, audit logs, and other integrations are planned for future sprints.
+- **Dashboard filters:** Choose an inclusive start date, end date, or service category; the dashboard requests updated metrics from the API.
+- **Reset filters:** Return to the complete dataset with one click.
+- **Service usage analytics:** See units delivered by category and an additional daily service-usage chart.
+- **Filter options endpoint:** Get available category choices and the earliest/latest dates of stored service records.
+- **Empty-data handling:** Show a useful message when no service records match the selected filters.
+- **Navigation and responsive styling:** Dashboard section links, skip navigation, and layout improvements for smaller screens.
+- **Stronger validation:** Enforce approved manual-entry categories, a valid units range, and required source values.
+- **Database constraints:** New SQLite databases include checks on unit values and nonempty service types; existing databases require a separate migration to receive those constraints.
+- **Safer error handling and documentation:** API errors avoid exposing database internals; routes include descriptions and response models.
+- **Additional integration tests:** Cover filtered summaries, service usage, access restrictions, validation, database operations, and constraints.
 
----
+The Sprint 2 scope follows the **20 exported Jira tasks** documented in [`SPRINT2_JIRA_MAPPING.md`](SPRINT2_JIRA_MAPPING.md). The package **does not implement** CSV/spreadsheet import, UMBC SSO, production deployment, or Alembic migrations.
 
-## How the project is organized
+### Features retained from Sprint 1
 
-The application has three main parts:
+Sprint 1 established the application that Sprint 2 extends:
+
+- React + Vite frontend and FastAPI backend
+- SQLite data storage and seeded **fake** demonstration data
+- JWT-based login with `admin`, `staff`, and `viewer` roles
+- Backend-enforced role-based access control
+- Service interaction entry and database-backed dashboard totals
+- Anonymized student-story submission and admin approval
+- HMAC-SHA256 hashing of submitted student references
+- Basic automated security tests and Docker setup
+
+The Sprint 1 foundation remains part of this project; its features are **not** separate applications or ZIP files that need to be combined.
+
+## Architecture and project structure
 
 ```text
-React + Vite Frontend
-http://localhost:5173
-          |
-          | JWT authentication
-          v
-FastAPI Backend
-http://localhost:8000
-          |
-          v
-SQLite Database
+React + Vite frontend  (http://localhost:5173)
+           |
+           | JWT-protected API requests
+           v
+FastAPI backend        (http://localhost:8000)
+           |
+           v
+SQLite database        (users, service_records, stories)
 ```
 
-For Sprint 1, we are using SQLite because it keeps local development simple. The backend is already set up so that we can move to PostgreSQL later by changing the database configuration.
+```text
+retriever-essentials-sprint2/
+├── README.md
+├── docker-compose.yml
+├── backend/
+│   ├── .env.example
+│   ├── requirements.txt
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── service_catalog.py
+│   │   └── routers/          # auth, metrics, services, stories
+│   └── tests/                # Sprint 1 and Sprint 2 tests
+├── frontend/
+│   ├── package.json
+│   └── src/                  # React components, API client, styles
+├── SPRINT2_JIRA_MAPPING.md
+├── SPRINT2_TEST_RESULTS.md
+├── SPRINT2_DEMO_CHECKLIST.md
+└── SPRINT2_BURNDOWN_INSTRUCTIONS.md
+```
 
----
+SQLite is retained for classroom development. Switching database systems or changing an existing schema needs a planned migration, not just a configuration change.
 
-## Demo accounts
+## Run the Sprint 2 application
 
-We created three demo accounts so each role can be tested during development and Sprint reviews.
+### Option A — Docker
 
-| Role | Email | Password | What the user can do |
-|---|---|---|---|
-| Admin | `admin@umbc.edu` | `Admin123!` | View the dashboard, enter services, view all stories, and approve stories |
-| Staff | `staff@umbc.edu` | `Staff123!` | View the dashboard, enter services, and submit stories |
-| Viewer | `viewer@umbc.edu` | `Viewer123!` | View the dashboard and approved stories only |
-
-These accounts and passwords are only for local development and classroom demonstrations. They should never be used in a real deployment.
-
----
-
-# Running the project
-
-## Option 1: Run with Docker
-
-If Docker is installed, this is the easiest way to start everything.
-
-From the main project folder, run:
+In the folder containing `docker-compose.yml`:
 
 ```bash
 docker compose up --build
 ```
 
-Once both services are running, open:
+Then open:
 
-- Frontend: `http://localhost:5173`
-- Backend API documentation: `http://localhost:8000/docs`
-- Backend health check: `http://localhost:8000/api/health`
+- **Frontend:** http://localhost:5173
+- **Backend API documentation:** http://localhost:8000/docs
+- **Backend health check:** http://localhost:8000/api/health
 
-If we want to completely reset the demo database and start over with the original seed data, run:
+To delete a **disposable demo database** and reseed it:
 
 ```bash
 docker compose down -v
 docker compose up --build
 ```
 
----
+**Warning:** `docker compose down -v` deletes the application's persistent Docker database volume. Never use it on a database that contains information you need to keep. The Docker Compose configuration has demonstration-only secrets; do not use it for production.
 
-## Option 2: Run without Docker
+### Option B — Run locally without Docker
 
-The frontend and backend can also be started separately.
-
-### Step 1: Start the backend
-
-Go into the backend folder:
-
-```bash
-cd backend
-```
-
-Create a Python virtual environment:
+**Backend** — open a terminal in the `backend` directory:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it.
+Activate the environment:
 
-**macOS/Linux:**
+- **Windows PowerShell:** `.venv\Scripts\Activate.ps1`
+- **macOS/Linux:** `source .venv/bin/activate`
 
-```bash
-source .venv/bin/activate
-```
-
-**Windows PowerShell:**
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Install the required Python packages:
+Install dependencies and create a local configuration:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create the environment file:
-
-```bash
-cp .env.example .env
-```
-
-On Windows, use:
+**Windows PowerShell:**
 
 ```powershell
 copy .env.example .env
 ```
 
-Then start the backend:
+**macOS/Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Start the backend:
 
 ```bash
 uvicorn app.main:app --reload --env-file .env
 ```
 
-The backend should now be available at `http://localhost:8000`.
-
-### Step 2: Start the frontend
-
-Open a second terminal and go into the frontend folder:
+**Frontend** — open a second terminal in the `frontend` directory:
 
 ```bash
-cd frontend
-```
-
-Install the JavaScript packages:
-
-```bash
-npm install
-```
-
-Start the frontend:
-
-```bash
+npm ci
 npm run dev
 ```
 
-Then open `http://localhost:5173` in a browser.
+Open http://localhost:5173. Do not commit local `.env` files, virtual environments, `node_modules`, or databases containing student information.
 
----
+## Demo accounts and permissions
 
-# API endpoints currently available
+These accounts are seeded for **local development/classroom demonstrations only** when `SEED_DEMO_DATA=true`. Use fake records and never reuse these passwords in a real deployment.
 
-These are the main API routes implemented during Sprint 1.
-
-| Method | Endpoint | Who can use it? | What it does |
+| Role | Email | Demo password | Access |
 |---|---|---|---|
-| GET | `/api/health` | Anyone | Checks whether the backend is running |
-| POST | `/api/auth/login` | Anyone | Logs a user in and returns a JWT |
-| GET | `/api/auth/me` | Logged-in users | Returns information about the current user |
-| GET | `/api/metrics/summary` | Logged-in users | Returns dashboard totals and summary metrics |
-| GET | `/api/services` | Logged-in users | Returns recent service records |
-| POST | `/api/services` | Admin, Staff | Adds a new service interaction |
-| GET | `/api/stories` | Logged-in users | Returns stories based on the user's role |
-| POST | `/api/stories` | Admin, Staff | Adds an anonymized student story |
-| PATCH | `/api/stories/{id}/approve` | Admin | Approves a submitted story |
+| Admin | `admin@umbc.edu` | `Admin123!` | Dashboard, service entry, stories, story approval |
+| Staff | `staff@umbc.edu` | `Staff123!` | Dashboard, service entry, story submission |
+| Viewer | `viewer@umbc.edu` | `Viewer123!` | Dashboard and approved stories; no writes |
 
-FastAPI also gives us interactive API documentation automatically at:
+Role checks are enforced in the backend, not only through frontend button visibility.
 
-`http://localhost:8000/docs`
+## API reference — Sprint 2
 
----
+FastAPI provides interactive request and response documentation at http://localhost:8000/docs.
 
-# Security and privacy decisions
+| Method | Route | Allowed users | Purpose |
+|---|---|---|---|
+| GET | `/api/health` | Public | Backend health check and sprint identifier |
+| POST | `/api/auth/login` | Public | Validate demo credentials and issue JWT |
+| GET | `/api/auth/me` | Authenticated | Get current user |
+| GET | `/api/metrics/summary` | Authenticated | Summary totals, category breakdown, recent records; **Sprint 2 filters supported** |
+| GET | `/api/metrics/filters` | Authenticated | Available dashboard and entry categories, earliest/latest dates (**new**) |
+| GET | `/api/metrics/service-usage` | Authenticated | Daily units and interactions grouped by service category (**new**) |
+| GET | `/api/services` | Authenticated | List service records |
+| POST | `/api/services` | Admin, Staff | Create a service interaction |
+| GET | `/api/stories` | Authenticated | View stories according to role |
+| POST | `/api/stories` | Admin, Staff | Submit an anonymized story |
+| PATCH | `/api/stories/{id}/approve` | Admin | Approve a story |
 
-Because this project deals with information related to student basic-needs services, we wanted privacy and access control to be part of the project from the beginning instead of adding them at the end.
+### Dashboard query parameters
 
-For Sprint 1, we made the following choices:
+The summary and service-usage endpoints accept optional parameters:
 
-1. **Passwords are hashed.** The database does not store users' passwords as plain text.
-2. **JWT authentication is used.** Protected API routes require a valid login token.
-3. **Roles are checked by the backend.** We are not relying only on hidden frontend buttons to control access.
-4. **Raw student identifiers are not stored.** If a student reference is entered, the backend converts it into an HMAC-SHA256 hash before saving it.
-5. **Viewer accounts are read-only.** Staff can enter information, while story approval is limited to admins.
-6. **Student stories should be anonymous.** Staff should not enter names, email addresses, student IDs, or other direct identifiers into the story field.
-7. **CORS is restricted to the configured frontend address.**
+| Parameter | Format | Effect |
+|---|---|---|
+| `start_date` | `YYYY-MM-DD` | Include records on/after this date, using UTC |
+| `end_date` | `YYYY-MM-DD` | Include records through this date, using UTC |
+| `service_type` | Category name | Return records only for the selected category |
 
-For the classroom demo, we should only use fake or sample data. Real student information should not be entered into this Sprint 1 database.
+Example (after authenticating):
 
-For a future production version, the local login system should also be replaced with the authentication method approved by UMBC and the project stakeholder, such as campus SSO.
+```text
+GET /api/metrics/summary?start_date=2026-10-01&end_date=2026-10-28&service_type=Food%20Support
+```
 
----
+- Date boundaries are **inclusive in UTC**.
+- A start date after the end date returns **HTTP 422**.
+- No matching records produce zero totals/empty arrays, not a server error.
+- The service entry form uses approved categories defined in `backend/app/service_catalog.py`.
+- The filter options API can also show categories already present in existing records.
 
-# Running the tests
+## Security, privacy, and database handling
 
-The backend includes a few starter tests for the security-related parts of the application.
+This application is a **classroom prototype**, not an approved system for real student data.
 
-From the backend folder, run:
+- Passwords are hashed; JWTs protect authenticated API endpoints.
+- Admin, Staff, and Viewer permissions are checked server-side.
+- When a student reference is supplied, the backend stores an HMAC-SHA256 hash rather than the raw identifier.
+- Student stories must be anonymized: do not type names, student IDs, email addresses, or other direct identifiers into story text.
+- CORS is restricted to the configured frontend origin.
+- Sprint 2 validation rejects unsupported manual-entry categories and invalid unit values.
+- Sensitive database exception details are logged server-side rather than returned to API clients.
+- Secrets supplied in local/Compose examples are **development placeholders only**. Configure proper secrets and approved authentication before any real deployment.
+
+**Migration note:** SQL `CHECK` constraints introduced in Sprint 2 are applied when tables are created for a new database. Startup uses `Base.metadata.create_all()`, which **will not modify existing SQLite tables**. Preserve and back up any existing database, and use a migration before relying on the new database-level checks. API input validation applies to new API submissions independently of this schema limitation.
+
+## Testing and verification
+
+Run these commands after installing project dependencies:
+
+**Backend** (from `backend`):
 
 ```bash
 pytest -q
 ```
 
-The current tests check things such as:
+**Frontend** (from `frontend`):
 
-- Password hashing
-- JWT contents
-- Student-reference hashing
+```bash
+npm ci
+npm run build
+```
 
-We plan to add more automated tests as additional features are added in future sprints.
+### Verification recorded for this package (October 28, 2026)
 
----
+- Python syntax compilation: **passed**.
+- Backend: **6 tests passed, 1 existing password-hashing test was not run** in the review environment due to a missing compatible bcrypt dependency. This is **not** a claim that the complete suite passed.
+- Frontend React/JSX source syntax checks: **passed** for seven source files.
+- Full frontend production build, Docker/browser testing, and complete live demo: **not completed in the review environment**; these require team verification.
 
-# How our team can divide the work
+See [`SPRINT2_TEST_RESULTS.md`](SPRINT2_TEST_RESULTS.md) for the test details, commands, and limitations. Use [`SPRINT2_DEMO_CHECKLIST.md`](SPRINT2_DEMO_CHECKLIST.md) to verify the full login → dashboard → filters → service entry → stories flow and gather screenshots.
 
-Since our team has three members, one possible way to divide Sprint 1 responsibilities is:
+## Sprint 2 Jira work and remaining evidence
 
-### Member 1 — Backend and Security
+Based on the **October 28, 2026** Jira Word export used to prepare this package:
 
-- FastAPI setup
-- Authentication
-- Role-based access control
-- Database models
-- Privacy protections
-- Backend testing
+| Jira snapshot | Value |
+|---|---:|
+| Exported Sprint 2 tasks | 20 |
+| Story points | 53 |
+| Marked Done in Jira | 17 |
+| Marked In Progress in Jira | 3 |
 
-### Member 2 — Frontend and User Experience
+Three tasks were still In Progress in that Jira snapshot:
 
-- Login page
-- Dashboard layout
-- Dashboard cards and chart
-- Role-aware navigation and buttons
-- Responsive design
-- Accessibility improvements
+1. **SCRUM-61 (Vishwa):** Record Sprint 2 testing results; complete the dependency-based tests and document evidence.
+2. **SCRUM-62 (Yesho):** Prepare the official Sprint 2 burndown screenshot/evidence in Jira.
+3. **SCRUM-63 (Preetham):** Finalize the completed-feature demo checklist and capture verification screenshots.
 
-### Member 3 — Data, Integration, and QA
+The mapped features in this ZIP should be checked against the current team repository and demonstrated before marking new Jira work complete. For all 20 tasks, assignments, evidence, and caveats, see [`SPRINT2_JIRA_MAPPING.md`](SPRINT2_JIRA_MAPPING.md).
 
-- Seed/demo data
-- Service-entry workflow
-- Student-story workflow
-- Test scenarios
-- README/documentation
-- Demo preparation and issue tracking
+## Future enhancements (not implemented in this Sprint 2 package)
 
-This does not mean each person should only touch their own section. We should still review one another's pull requests, test each other's work, and make sure everyone understands how the full system works.
+- CSV/spreadsheet import, field mapping, and duplicate detection
+- Authorized connections with data from multiple UMBC offices
+- PostgreSQL migration and Alembic schema migration workflow
+- UMBC-approved campus SSO
+- Office/program and approved demographic filtering
+- Data export, audit logs, and more detailed permissions
+- Formal accessibility testing and additional end-to-end automated tests
+- Production HTTPS, secrets management, backup/restore, monitoring, retention, and deletion policies
 
----
+These are **future possibilities**, not Sprint 2 deliverables represented as completed work in this package.
 
-# Sprint 1 checklist
+## Our Sprint 2 focus
 
-Before we consider Sprint 1 complete, we should be able to check off all of the following:
+**Sprint 2 builds on Sprint 1's secure login, role-based access, service recording, and story workflows to make the dashboard more useful and reliable.** The goal is for an authorized Retriever Essentials user to view meaningful service-usage trends, narrow results by date and category, reset filters, and understand empty results without exposing student identifiers. We also strengthen input validation, API documentation, and integration testing.
 
-- [ ] `docker compose up --build` successfully starts the frontend and backend
-- [ ] Admin, Staff, and Viewer accounts can all log in
-- [ ] A Viewer cannot create a service interaction
-- [ ] Staff can add a service interaction
-- [ ] Adding a service interaction updates the dashboard data
-- [ ] Dashboard numbers come from the database instead of being hardcoded
-- [ ] Raw student references are not stored or returned by the API
-- [ ] Staff can submit an anonymized student story
-- [ ] Admin can approve a student story
-- [ ] Viewer only sees approved stories
-- [ ] Backend tests pass with `pytest -q`
-- [ ] The team has screenshots or a short demo ready for the Sprint review
-- [ ] Only fake/demo student data is used during development and presentations
-
----
-
-# What we are saving for later sprints
-
-There is a lot more we can eventually add, but trying to build everything during Sprint 1 would make the project harder to manage. The following features are better suited for Sprint 2 and later:
-
-- CSV or spreadsheet imports
-- Data validation and field mapping
-- Connections to data from multiple UMBC offices
-- PostgreSQL deployment
-- Database migrations with Alembic
-- UMBC/campus SSO
-- Date-range filters
-- Office and program filters
-- Demographic filters, if approved and appropriate
-- More charts and dashboard views
-- Export features
-- Audit logs
-- More detailed permissions
-- Duplicate-data detection
-- Data-quality warnings
-- Formal accessibility testing
-- Production secrets management
-- HTTPS and deployment hardening
-- Backup and restore procedures
-- Monitoring
-- Data-retention and deletion policies
-
----
-
-# Our Sprint 1 focus
-
-The purpose of this sprint is to prove that the main idea works: a user can log in, access features based on their role, enter basic-needs service information, store that information securely, and see updated results on a shared dashboard.
-
-Once this foundation is stable, future sprints can focus on making the dashboard more useful for Retriever Essentials, connecting additional data sources, improving security, and responding to stakeholder feedback.
+Before the Sprint 2 review, the team must verify the updated application on its own machines, compare the package with the latest shared GitHub work, complete testing and demo evidence, and capture the Jira burndown chart. Further data integrations and production-readiness work remain for later sprints.
