@@ -27,7 +27,7 @@ export default function Login({ onLogin }) {
         <div className="brand-mark">RE</div>
         <p className="eyebrow">Retriever Essentials</p>
         <h1>Basic Needs Impact Dashboard</h1>
-        <p className="muted">Sprint 1 secure prototype</p>
+        <p className="muted">Sprint 2 secure prototype</p>
 
         <form onSubmit={submit} className="stack">
           <label>

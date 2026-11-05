@@ -119,3 +119,27 @@ th { color: #575757; font-size: .78rem; text-transform: uppercase; letter-spacin
   .form-grid { grid-template-columns: 1fr; }
   .form-actions { grid-column: auto; }
 }
+
+
+/* Sprint 2 navigation, accessible filters, empty state, and mobile refinements */
+.skip-link { position: absolute; top: -5rem; left: 1rem; z-index: 10; padding: .8rem; background: #ffcc00; color: #111; }
+.skip-link:focus { top: .5rem; }
+.dashboard-nav { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; justify-content: center; padding: .75rem 1rem; background: #fff; border-bottom: 1px solid #e2e2dc; }
+.dashboard-nav a { display: inline-block; border-radius: 8px; padding: .55rem .85rem; text-decoration: none; color: #252525; font-weight: 700; font-size: .86rem; }
+.dashboard-nav a:hover, .dashboard-nav a:focus-visible { background: #fff0ad; }
+:focus-visible { outline: 3px solid #987000; outline-offset: 2px; }
+.filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: .9rem; align-items: end; }
+.filter-grid button { min-height: 44px; }
+.empty-state { text-align: center; padding: 2rem 1rem; }
+.empty-state p { color: #606060; }
+#overview, #filters, #usage, #records, #add-service, #stories { scroll-margin-top: 1.5rem; }
+@media (max-width: 960px) {
+  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .filter-grid { grid-template-columns: 1fr; }
+  .dashboard-nav { justify-content: flex-start; }
+  .dashboard-nav a { font-size: .8rem; padding: .5rem .6rem; }
+  .panel { padding: 1rem; }
+  .chart-wrap { min-width: 0; }
+}

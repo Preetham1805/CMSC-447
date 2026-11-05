@@ -1,15 +1,22 @@
 import { useState } from 'react'
 import { api } from '../api.js'
 
+const FALLBACK_CATEGORIES = ['Food Support', 'Housing Support', 'Emergency Aid', 'Transportation', 'Hygiene / Supplies', 'Other']
+
+const localDateTime = () => {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
 const initial = {
   service_type: 'Food Support',
   units: 1,
-  served_at: new Date().toISOString().slice(0, 16),
+  served_at: localDateTime(),
   student_reference: '',
   source: 'manual'
 }
 
-export default function ServiceForm({ onCreated }) {
+export default function ServiceForm({ onCreated, categories = [] }) {
   const [form, setForm] = useState(initial)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -33,7 +40,7 @@ export default function ServiceForm({ onCreated }) {
         })
       })
       setMessage('Service interaction saved.')
-      setForm((prev) => ({ ...initial, service_type: prev.service_type, served_at: new Date().toISOString().slice(0, 16) }))
+      setForm((prev) => ({ ...initial, service_type: prev.service_type, served_at: localDateTime() }))
       onCreated()
     } catch (err) {
       setError(err.message)
@@ -52,12 +59,9 @@ export default function ServiceForm({ onCreated }) {
         <label>
           Service type
           <select value={form.service_type} onChange={(e) => update('service_type', e.target.value)}>
-            <option>Food Support</option>
-            <option>Housing Support</option>
-            <option>Emergency Aid</option>
-            <option>Transportation</option>
-            <option>Hygiene / Supplies</option>
-            <option>Other</option>
+            {(categories.length ? categories : FALLBACK_CATEGORIES).map(category => (
+              <option key={category} value={category}>{category}</option>
+            ))}
           </select>
         </label>
         <label>
