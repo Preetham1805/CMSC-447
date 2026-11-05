@@ -1,5 +1,7 @@
-from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field
+from datetime import datetime, timezone
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .service_catalog import SERVICE_CATEGORIES
 
 
 class UserOut(BaseModel):
@@ -22,6 +24,31 @@ class ServiceRecordCreate(BaseModel):
     served_at: datetime
     student_reference: str | None = Field(default=None, max_length=200)
     source: str = Field(default="manual", min_length=2, max_length=40)
+
+    @field_validator("service_type")
+    @classmethod
+    def approved_category(cls, value: str) -> str:
+        value = value.strip()
+        if value not in SERVICE_CATEGORIES:
+            raise ValueError("Choose a service type from the approved categories")
+        return value
+
+    @field_validator("source")
+    @classmethod
+    def nonempty_source(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Source cannot be empty")
+        return value
+
+    @field_validator("served_at")
+    @classmethod
+    def normalize_utc(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            # Date/time-local input from the frontend has no timezone. Treat it as UTC
+            # only for API clients that omitted an offset; UI sends an ISO UTC value.
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
 
 
 class ServiceRecordOut(BaseModel):

@@ -1,6 +1,9 @@
 import os
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 from fastapi.middleware.cors import CORSMiddleware
 from .database import Base, SessionLocal, engine
 from .routers import auth, metrics, services, stories
@@ -18,7 +21,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Retriever Essentials Basic Needs Impact Dashboard API",
-    version="0.1.0-sprint1",
+    version="0.2.0-sprint2",
     lifespan=lifespan,
 )
 
@@ -39,4 +42,11 @@ app.include_router(stories.router)
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "sprint": 1}
+    return {"status": "ok", "sprint": 2}
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_exception_handler(_request, exc: SQLAlchemyError):
+    # Log diagnostic details on the server without returning database internals.
+    logging.getLogger(__name__).exception("Database operation failed", exc_info=exc)
+    return JSONResponse(status_code=500, content={"detail": "Database request failed. Please try again."})
