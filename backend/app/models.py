@@ -19,8 +19,8 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
-    records: Mapped[list["ServiceRecord"]] = relationship(back_populates="creator")
-    stories: Mapped[list["Story"]] = relationship(back_populates="creator")
+    records: Mapped[list["ServiceRecord"]] = relationship(back_populates="creator", foreign_keys="ServiceRecord.created_by")
+    stories: Mapped[list["Story"]] = relationship(back_populates="creator", foreign_keys="Story.created_by")
 
 
 class ServiceRecord(Base):
@@ -43,7 +43,9 @@ class ServiceRecord(Base):
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
-    creator: Mapped[User] = relationship(back_populates="records")
+    updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    creator: Mapped[User] = relationship(back_populates="records", foreign_keys=[created_by])
 
 
 class Story(Base):
@@ -57,4 +59,17 @@ class Story(Base):
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
-    creator: Mapped[User] = relationship(back_populates="stories")
+    rejected: Mapped[bool] = mapped_column(Boolean, default=False)
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+    creator: Mapped[User] = relationship(back_populates="stories", foreign_keys=[created_by])
+
+
+class AuditEvent(Base):
+    __tablename__ = "audit_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    action: Mapped[str] = mapped_column(String(40))
+    target_id: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

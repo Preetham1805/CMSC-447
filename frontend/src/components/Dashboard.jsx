@@ -3,6 +3,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { api } from '../api.js'
 import ServiceForm from './ServiceForm.jsx'
 import Stories from './Stories.jsx'
+import Records from './Records.jsx'
+import Users from './Users.jsx'
 
 const emptyFilters = { start_date: '', end_date: '', service_type: '' }
 
@@ -71,20 +73,23 @@ export default function Dashboard({ user, onLogout }) {
         <a href="#filters">Filters</a>
         <a href="#usage">Service usage</a>
         <a href="#records">Recent records</a>
+        <a href="#all-records">Manage / view records</a>
         {['admin', 'staff'].includes(user.role) && <a href="#add-service">Add service</a>}
         <a href="#stories">Student stories</a>
+        {user.role === 'admin' && <a href="#users">User management</a>}
       </nav>
 
       <main className="content" id="overview">
         <section className="hero-note">
           <div>
-            <p className="eyebrow">Sprint 2 · Jira-aligned enhancements</p>
+            <p className="eyebrow">Sprint 3 · Final academic prototype</p>
             <h2>One secure view of basic-needs impact</h2>
             <p>Explore aggregated service usage, filter the results, and record interactions with role-based access.</p>
           </div>
           <span className="role-badge">Role: {user.role}</span>
         </section>
 
+        <p className="sample-notice" role="note">Academic prototype — bundled records and stories are synthetic examples, not verified student outcomes. Totals are for system evaluation.</p>
         <section className="panel" id="filters" aria-label="Dashboard filters">
           <div className="panel-heading"><div><p className="eyebrow">Explore the data</p><h2>Dashboard filters</h2></div></div>
           <div className="filter-grid">
@@ -152,6 +157,7 @@ export default function Dashboard({ user, onLogout }) {
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
+                  <details><summary>Accessible chart data</summary><div className="table-wrap"><table><caption>Units by service category</caption><thead><tr><th>Category</th><th>Units</th><th>Interactions</th></tr></thead><tbody>{summary.categories.map(r => <tr key={r.service_type}><td>{r.service_type}</td><td>{r.total_units}</td><td>{r.interactions}</td></tr>)}</tbody></table><table><caption>Units by day</caption><thead><tr><th>Date</th><th>Units</th></tr></thead><tbody>{usageByDay.map(r => <tr key={r.date}><td>{r.date}</td><td>{r.units}</td></tr>)}</tbody></table></div></details>
                   <p className="privacy-note">Daily totals are aggregated by service type; no student references are shown.</p>
                 </section>
 
@@ -173,7 +179,9 @@ export default function Dashboard({ user, onLogout }) {
         {['admin', 'staff'].includes(user.role) && (
           <section id="add-service"><ServiceForm categories={options.entry_categories} onCreated={() => setRevision(v => v + 1)} /></section>
         )}
+        <section id="all-records"><Records user={user} revision={revision} categories={options.entry_categories} onChanged={() => setRevision(v => v + 1)} /></section>
         <section id="stories"><Stories user={user} /></section>
+        {user.role === 'admin' && <section id="users"><Users currentUser={user} /></section>}
       </main>
     </div>
   )

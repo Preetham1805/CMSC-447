@@ -143,3 +143,12 @@ th { color: #575757; font-size: .78rem; text-transform: uppercase; letter-spacin
   .panel { padding: 1rem; }
   .chart-wrap { min-width: 0; }
 }
+/* Sprint 3 */
+.privacy-note { margin: .75rem 0 0; }
+.actions { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin:.5rem 0; }
+.sample-notice { margin:0; padding:.8rem 1rem; background:#fff4c7; border:1px solid #d6b54a; border-radius:10px; font-size:.86rem; }
+.sample-label { font-size:.75rem; color:#5b5140; font-weight:700; }
+.story-meta { flex-wrap:wrap; }
+input[type=checkbox] { width:auto; }
+.stories-list { grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); }
+@media(max-width:450px){.login-shell{padding:1rem}.login-card{padding:1.25rem}.content{width:calc(100% - 1rem)}.panel{min-width:0}}

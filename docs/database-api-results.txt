@@ -1,0 +1,11 @@
+Environment: Linux-6.18.64-x86_64-with-glibc2.41 3.13.5
+Health: {'status': 'ok', 'sprint': 3}
+Login median ms, 5 requests: 292.12
+Summary: {'total_units': 798, 'total_interactions': 57, 'unique_students': 39}
+Summary median ms, 30 requests: 4.66 requests <=2000ms: 30
+Filtered summary: {'total_units': 785, 'total_interactions': 48, 'unique_students': 32}
+Stories: 14 approved: 7 synthetic: 14
+User roles: ['admin', 'staff', 'viewer']
+Category totals: [{'service_type': 'Emergency Aid', 'total_units': 19, 'interactions': 9}, {'service_type': 'Food Support', 'total_units': 315, 'interactions': 13}, {'service_type': 'Housing Support', 'total_units': 17, 'interactions': 10}, {'service_type': 'Hygiene / Supplies', 'total_units': 162, 'interactions': 8}, {'service_type': 'Other', 'total_units': 191, 'interactions': 8}, {'service_type': 'Transportation', 'total_units': 94, 'interactions': 9}]
+Unauthorized endpoints denied: 4 /4
+Database integrity: ok ; foreign key violations: []

@@ -63,6 +63,7 @@ def seed_demo_data(db: Session) -> None:
                 "searching for food resources and helped them stay focused on classes."
             ),
             approved=True,
+            synthetic=True,
             created_by=admin.id,
         )
     )

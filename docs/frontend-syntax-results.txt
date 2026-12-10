@@ -1,0 +1,1 @@
+9 JS/JSX files parsed; 0 syntax errors. Full Vite build not run.

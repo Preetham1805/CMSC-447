@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { login } from '../api.js'
 
 export default function Login({ onLogin }) {
-  const [email, setEmail] = useState('staff@umbc.edu')
-  const [password, setPassword] = useState('Staff123!')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -27,7 +27,7 @@ export default function Login({ onLogin }) {
         <div className="brand-mark">RE</div>
         <p className="eyebrow">Retriever Essentials</p>
         <h1>Basic Needs Impact Dashboard</h1>
-        <p className="muted">Sprint 2 secure prototype</p>
+        <p className="muted">Sprint 3 academic prototype</p>
 
         <form onSubmit={submit} className="stack">
           <label>
@@ -38,7 +38,7 @@ export default function Login({ onLogin }) {
             Password
             <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required />
           </label>
-          {error && <div className="error">{error}</div>}
+          {error && <div className="error" role="alert">{error}</div>}
           <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
 

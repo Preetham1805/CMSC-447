@@ -18,6 +18,7 @@ const initial = {
 
 export default function ServiceForm({ onCreated, categories = [] }) {
   const [form, setForm] = useState(initial)
+  const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -29,6 +30,7 @@ export default function ServiceForm({ onCreated, categories = [] }) {
     e.preventDefault()
     setError('')
     setMessage('')
+    setBusy(true)
     try {
       await api('/services', {
         method: 'POST',
@@ -44,7 +46,7 @@ export default function ServiceForm({ onCreated, categories = [] }) {
       onCreated()
     } catch (err) {
       setError(err.message)
-    }
+    } finally { setBusy(false) }
   }
 
   return (
@@ -74,7 +76,7 @@ export default function ServiceForm({ onCreated, categories = [] }) {
         </label>
         <label>
           Student reference (optional)
-          <input value={form.student_reference} onChange={(e) => update('student_reference', e.target.value)} placeholder="Not stored in raw form" />
+          <input value={form.student_reference} onChange={(e) => update('student_reference', e.target.value)} maxLength={200} placeholder="Not stored in raw form" />
         </label>
         <label>
           Source
@@ -85,12 +87,12 @@ export default function ServiceForm({ onCreated, categories = [] }) {
           </select>
         </label>
         <div className="form-actions">
-          <button type="submit">Save interaction</button>
+          <button type="submit" disabled={busy}>Save interaction</button>
         </div>
       </form>
       <p className="privacy-note">Privacy: the backend hashes any student reference before storage; raw identifiers are not retained.</p>
-      {message && <div className="success">{message}</div>}
-      {error && <div className="error">{error}</div>}
+      {message && <div className="success" role="status">{message}</div>}
+      {error && <div className="error" role="alert">{error}</div>}
     </section>
   )
 }

@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: sqlite:////data/retriever_essentials.db
+      JWT_SECRET: sprint1-dev-secret-change-before-deploy
+      STUDENT_HASH_SECRET: sprint1-student-hash-secret-change-before-deploy
+      FRONTEND_ORIGIN: http://localhost:5173
+      SEED_DEMO_DATA: "true"
+    volumes:
+      - dashboard_data:/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE: http://localhost:8000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  dashboard_data:

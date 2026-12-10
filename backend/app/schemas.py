@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, field_serializer
+from typing import Literal
 
 from .service_catalog import SERVICE_CATEGORIES
 
@@ -51,6 +52,10 @@ class ServiceRecordCreate(BaseModel):
         return value.astimezone(timezone.utc)
 
 
+class ServiceRecordUpdate(ServiceRecordCreate):
+    pass
+
+
 class ServiceRecordOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -60,6 +65,33 @@ class ServiceRecordOut(BaseModel):
     source: str
     created_by: int
     created_at: datetime
+
+    @field_serializer("served_at", "created_at")
+    def utc_output(self, value):
+        return (value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)).isoformat()
+
+
+class AdminUserOut(UserOut):
+    is_active: bool
+
+
+class UserUpdate(BaseModel):
+    role: Literal["admin", "staff", "viewer"]
+    is_active: bool
+
+
+class UserCreate(UserUpdate):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    email: str = Field(min_length=5, max_length=255, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    full_name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=10, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def password_bytes(cls, value):
+        if len(value.encode()) > 72:
+            raise ValueError("Password must be at most 72 UTF-8 bytes")
+        return value
 
 
 class CategoryMetric(BaseModel):
@@ -77,6 +109,7 @@ class DashboardSummary(BaseModel):
 
 
 class StoryCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     title: str = Field(min_length=3, max_length=140)
     theme: str = Field(min_length=2, max_length=80)
     narrative: str = Field(min_length=10, max_length=4000)
@@ -89,5 +122,9 @@ class StoryOut(BaseModel):
     theme: str
     narrative: str
     approved: bool
+    rejected: bool = False
+    synthetic: bool = False
+    reviewed_by: int | None = None
+    reviewed_at: datetime | None = None
     created_by: int
     created_at: datetime
