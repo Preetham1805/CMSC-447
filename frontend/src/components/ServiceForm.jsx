@@ -1,16 +1,24 @@
 import { useState } from 'react'
 import { api } from '../api.js'
 
+const FALLBACK_CATEGORIES = ['Food Support', 'Housing Support', 'Emergency Aid', 'Transportation', 'Hygiene / Supplies', 'Other']
+
+const localDateTime = () => {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
 const initial = {
   service_type: 'Food Support',
   units: 1,
-  served_at: new Date().toISOString().slice(0, 16),
+  served_at: localDateTime(),
   student_reference: '',
   source: 'manual'
 }
 
-export default function ServiceForm({ onCreated }) {
+export default function ServiceForm({ onCreated, categories = [] }) {
   const [form, setForm] = useState(initial)
+  const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -22,6 +30,7 @@ export default function ServiceForm({ onCreated }) {
     e.preventDefault()
     setError('')
     setMessage('')
+    setBusy(true)
     try {
       await api('/services', {
         method: 'POST',
@@ -33,11 +42,11 @@ export default function ServiceForm({ onCreated }) {
         })
       })
       setMessage('Service interaction saved.')
-      setForm((prev) => ({ ...initial, service_type: prev.service_type, served_at: new Date().toISOString().slice(0, 16) }))
+      setForm((prev) => ({ ...initial, service_type: prev.service_type, served_at: localDateTime() }))
       onCreated()
     } catch (err) {
       setError(err.message)
-    }
+    } finally { setBusy(false) }
   }
 
   return (
@@ -52,12 +61,9 @@ export default function ServiceForm({ onCreated }) {
         <label>
           Service type
           <select value={form.service_type} onChange={(e) => update('service_type', e.target.value)}>
-            <option>Food Support</option>
-            <option>Housing Support</option>
-            <option>Emergency Aid</option>
-            <option>Transportation</option>
-            <option>Hygiene / Supplies</option>
-            <option>Other</option>
+            {(categories.length ? categories : FALLBACK_CATEGORIES).map(category => (
+              <option key={category} value={category}>{category}</option>
+            ))}
           </select>
         </label>
         <label>
@@ -70,7 +76,7 @@ export default function ServiceForm({ onCreated }) {
         </label>
         <label>
           Student reference (optional)
-          <input value={form.student_reference} onChange={(e) => update('student_reference', e.target.value)} placeholder="Not stored in raw form" />
+          <input value={form.student_reference} onChange={(e) => update('student_reference', e.target.value)} maxLength={200} placeholder="Not stored in raw form" />
         </label>
         <label>
           Source
@@ -81,12 +87,12 @@ export default function ServiceForm({ onCreated }) {
           </select>
         </label>
         <div className="form-actions">
-          <button type="submit">Save interaction</button>
+          <button type="submit" disabled={busy}>Save interaction</button>
         </div>
       </form>
       <p className="privacy-note">Privacy: the backend hashes any student reference before storage; raw identifiers are not retained.</p>
-      {message && <div className="success">{message}</div>}
-      {error && <div className="error">{error}</div>}
+      {message && <div className="success" role="status">{message}</div>}
+      {error && <div className="error" role="alert">{error}</div>}
     </section>
   )
 }

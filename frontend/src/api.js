@@ -22,7 +22,10 @@ export async function api(path, options = {}) {
     let detail = `Request failed (${response.status})`
     try {
       const data = await response.json()
-      detail = data.detail || detail
+      if (typeof data.detail === 'string') detail = data.detail
+      else if (Array.isArray(data.detail)) {
+        detail = data.detail.map(item => item.msg || 'Invalid field').join('; ')
+      }
     } catch {
       // Keep fallback message.
     }

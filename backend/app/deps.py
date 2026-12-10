@@ -37,4 +37,3 @@ def require_roles(*roles: str) -> Callable:
         return current_user
 
     return checker
-uvicorn app.main:app --reload
